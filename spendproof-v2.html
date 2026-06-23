@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpendProof — AI Reklam Denetçisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+:root,[data-theme="light"]{
+  --color-bg:#f7f6f2;--color-surface:#f9f8f5;--color-surface-2:#fbfbf9;
+  --color-surface-offset:#f3f0ec;--color-surface-dynamic:#e6e4df;
+  --color-divider:#dcd9d5;--color-border:#d4d1ca;
+  --color-text:#28251d;--color-text-muted:#7a7974;--color-text-faint:#bab9b4;
+  --color-text-inverse:#f9f8f4;
+  --color-primary:#01696f;--color-primary-hover:#0c4e54;--color-primary-active:#0f3638;
+  --color-primary-highlight:#cedcd8;
+  --color-warning:#964219;--color-warning-highlight:#ddcfc6;
+  --color-error:#a12c7b;--color-error-highlight:#e0ced7;
+  --color-success:#437a22;--color-success-highlight:#d4dfcc;
+  --color-orange:#da7101;--color-orange-highlight:#e7d7c4;
+  --color-gold:#d19900;
+  --shadow-sm:0 1px 2px oklch(0.2 0.01 80/0.06);
+  --shadow-md:0 4px 12px oklch(0.2 0.01 80/0.08);
+  --shadow-lg:0 12px 32px oklch(0.2 0.01 80/0.12);
+  --radius-sm:.375rem;--radius-md:.5rem;--radius-lg:.75rem;--radius-xl:1rem;--radius-full:9999px;
+  --transition:180ms cubic-bezier(0.16,1,0.3,1);
+  --font-display:'Instrument Serif',Georgia,serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --text-xs:clamp(0.75rem,0.7rem + 0.25vw,0.875rem);
+  --text-sm:clamp(0.875rem,0.8rem + 0.35vw,1rem);
+  --text-base:clamp(1rem,0.95rem + 0.25vw,1.125rem);
+  --text-lg:clamp(1.125rem,1rem + 0.75vw,1.5rem);
+  --text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+  --text-2xl:clamp(2rem,1.2rem + 2.5vw,3.5rem);
+  --text-3xl:clamp(2.5rem,1rem + 4vw,5rem);
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;
+  --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
+  --space-12:3rem;--space-16:4rem;--space-20:5rem;--space-24:6rem;
+  --content-narrow:640px;--content-default:960px;--content-wide:1200px;
+}
+[data-theme="dark"]{
+  --color-bg:#171614;--color-surface:#1c1b19;--color-surface-2:#201f1d;
+  --color-surface-offset:#1d1c1a;--color-surface-dynamic:#2d2c2a;
+  --color-divider:#262523;--color-border:#393836;
+  --color-text:#cdccca;--color-text-muted:#797876;--color-text-faint:#5a5957;
+  --color-text-inverse:#2b2a28;
+  --color-primary:#4f98a3;--color-primary-hover:#227f8b;--color-primary-active:#1a626b;
+  --color-primary-highlight:#313b3b;
+  --color-warning:#bb653b;--color-warning-highlight:#564942;
+  --color-error:#d163a7;--color-error-highlight:#4c3d46;
+  --color-success:#6daa45;--color-success-highlight:#3a4435;
+  --color-orange:#fdab43;--color-orange-highlight:#564b3e;
+  --color-gold:#e8af34;
+  --shadow-sm:0 1px 2px oklch(0 0 0/.2);
+  --shadow-md:0 4px 12px oklch(0 0 0/.3);
+  --shadow-lg:0 12px 32px oklch(0 0 0/.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{min-height:100dvh;font-family:var(--font-body);font-size:var(--text-base);color:var(--color-text);background:var(--color-bg);line-height:1.6}
+img{display:block;max-width:100%;height:auto}
+button{cursor:pointer;background:none;border:none;font:inherit;color:inherit}
+a,button,[role="button"]{transition:color var(--transition),background var(--transition),border-color var(--transition),box-shadow var(--transition)}
+:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:var(--radius-sm)}
+
+/* App shell */
+.app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr;min-height:100dvh}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:var(--space-4);padding:0 var(--space-6);height:56px;background:var(--color-surface);border-bottom:1px solid var(--color-border);position:sticky;top:0;z-index:100}
+.sidebar{background:var(--color-surface);border-right:1px solid var(--color-border);padding:var(--space-4) 0;display:flex;flex-direction:column;gap:var(--space-1)}
+.main-content{background:var(--color-bg);padding:var(--space-8);overflow-y:auto}
+
+/* Logo */
+.logo{display:flex;align-items:center;gap:var(--space-2);text-decoration:none;color:var(--color-text)}
+.logo-text{font-family:var(--font-display);font-size:1.25rem;font-style:italic;color:var(--color-text)}
+.logo-badge{font-size:var(--text-xs);font-weight:600;background:var(--color-primary);color:var(--color-text-inverse);padding:2px 6px;border-radius:var(--radius-full);letter-spacing:.03em;font-style:normal}
+
+/* Nav */
+.nav-section{padding:var(--space-3) var(--space-4) var(--space-1);font-size:var(--text-xs);font-weight:600;color:var(--color-text-faint);letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-4);font-size:var(--text-sm);color:var(--color-text-muted);text-decoration:none;cursor:pointer;border:none;width:100%;text-align:left;background:none}
+.nav-item:hover{background:var(--color-surface-offset);color:var(--color-text)}
+.nav-item.active{background:var(--color-primary-highlight);color:var(--color-primary);font-weight:500}
+.nav-spacer{flex:1}
+
+/* Topbar */
+.topbar-spacer{flex:1}
+.topbar-actions{display:flex;align-items:center;gap:var(--space-3)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);font-size:var(--text-sm);font-weight:500;cursor:pointer;border:none;text-decoration:none;transition:all var(--transition)}
+.btn-primary{background:var(--color-primary);color:#fff}
+.btn-primary:hover{background:var(--color-primary-hover)}
+.btn-ghost{background:transparent;color:var(--color-text-muted);border:1px solid var(--color-border)}
+.btn-ghost:hover{background:var(--color-surface-offset);color:var(--color-text)}
+.btn-sm{padding:var(--space-1) var(--space-3);font-size:var(--text-xs)}
+.icon-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-md);color:var(--color-text-muted);background:none;border:none;cursor:pointer}
+.icon-btn:hover{background:var(--color-surface-offset);color:var(--color-text)}
+
+/* Pages */
+.page{display:none}
+.page.active{display:block}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-8)}
+.page-title{font-family:var(--font-display);font-size:var(--text-xl);font-style:italic;color:var(--color-text);line-height:1.2}
+.page-sub{font-size:var(--text-sm);color:var(--color-text-muted);margin-top:var(--space-1)}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-4);margin-bottom:var(--space-8)}
+.kpi-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-5);box-shadow:var(--shadow-sm)}
+.kpi-label{font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:var(--space-2)}
+.kpi-value{font-size:var(--text-2xl);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.kpi-value.danger{color:var(--color-warning)}
+.kpi-value.success{color:var(--color-success)}
+.kpi-value.primary{color:var(--color-primary)}
+.kpi-value.gold{color:var(--color-gold)}
+.kpi-delta{font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-2)}
+.kpi-delta.up{color:var(--color-success)}.kpi-delta.down{color:var(--color-warning)}
+
+/* Cards */
+.section-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);margin-bottom:var(--space-6)}
+.section-card-header{padding:var(--space-5) var(--space-6);border-bottom:1px solid var(--color-divider);display:flex;align-items:center;justify-content:space-between}
+.section-card-title{font-size:var(--text-base);font-weight:600;color:var(--color-text)}
+.section-card-body{padding:var(--space-6)}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:var(--space-1);padding:2px var(--space-2);border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:600}
+.badge-danger{background:var(--color-warning-highlight);color:var(--color-warning)}
+.badge-warning{background:var(--color-orange-highlight);color:var(--color-orange)}
+.badge-success{background:var(--color-success-highlight);color:var(--color-success)}
+.badge-info{background:var(--color-primary-highlight);color:var(--color-primary)}
+.badge-neutral{background:var(--color-surface-offset);color:var(--color-text-muted)}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{padding:var(--space-3) var(--space-4);text-align:left;font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted);letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--color-border);white-space:nowrap}
+.data-table td{padding:var(--space-3) var(--space-4);font-size:var(--text-sm);border-bottom:1px solid var(--color-divider);vertical-align:middle;font-variant-numeric:tabular-nums}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--color-surface-offset)}
+.campaign-name{font-weight:500;color:var(--color-text);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.waste-amount{color:var(--color-warning);font-weight:600}
+
+/* Risk bar */
+.risk-bar{height:6px;border-radius:var(--radius-full);background:var(--color-surface-dynamic);width:80px;overflow:hidden}
+.risk-fill{height:100%;border-radius:var(--radius-full)}
+.risk-fill.low{background:var(--color-success);width:25%}
+.risk-fill.medium{background:var(--color-gold);width:55%}
+.risk-fill.high{background:var(--color-warning);width:85%}
+
+/* Upload */
+.upload-zone{border:2px dashed var(--color-border);border-radius:var(--radius-xl);padding:var(--space-12) var(--space-8);text-align:center;cursor:pointer;transition:all var(--transition);background:var(--color-surface)}
+.upload-zone:hover{border-color:var(--color-primary);background:var(--color-primary-highlight)}
+.upload-icon{width:40px;height:40px;margin:0 auto var(--space-3);color:var(--color-text-faint)}
+
+/* Finding card */
+.finding-card{border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-3);background:var(--color-surface);transition:all var(--transition)}
+.finding-card:hover{box-shadow:var(--shadow-md)}
+.finding-header{display:flex;align-items:flex-start;gap:var(--space-3);margin-bottom:var(--space-3)}
+.finding-icon{width:36px;height:36px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.finding-icon.danger{background:var(--color-warning-highlight);color:var(--color-warning)}
+.finding-icon.warning{background:var(--color-orange-highlight);color:var(--color-orange)}
+.finding-icon.info{background:var(--color-primary-highlight);color:var(--color-primary)}
+.finding-title{font-weight:600;font-size:var(--text-sm);color:var(--color-text)}
+.finding-meta{font-size:var(--text-xs);color:var(--color-text-muted);margin-top:2px}
+.finding-body{font-size:var(--text-sm);color:var(--color-text-muted);border-top:1px solid var(--color-divider);padding-top:var(--space-3);margin-top:var(--space-2)}
+.finding-actions{display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:oklch(0.1 0 0/.7);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:var(--space-4)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{padding:var(--space-6);border-bottom:1px solid var(--color-divider);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:var(--font-display);font-size:var(--text-lg);font-style:italic}
+.modal-body{padding:var(--space-6)}
+.modal-footer{padding:var(--space-4) var(--space-6);border-top:1px solid var(--color-divider);display:flex;gap:var(--space-3);justify-content:flex-end}
+
+/* Diff */
+.diff-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-bottom:var(--space-3)}
+.diff-before,.diff-after{padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--text-sm);font-family:monospace}
+.diff-before{background:oklch(from var(--color-warning) l c h/0.1);border:1px solid oklch(from var(--color-warning) l c h/0.25);color:var(--color-warning)}
+.diff-after{background:oklch(from var(--color-success) l c h/0.1);border:1px solid oklch(from var(--color-success) l c h/0.25);color:var(--color-success)}
+.diff-label{font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-1);font-family:var(--font-body)}
+
+/* Risk checklist */
+.risk-list{list-style:none;display:flex;flex-direction:column;gap:var(--space-2)}
+.risk-item{display:flex;align-items:center;gap:var(--space-3);font-size:var(--text-sm);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md)}
+.risk-item.pass{background:var(--color-success-highlight);color:var(--color-success)}
+.risk-item.fail{background:var(--color-warning-highlight);color:var(--color-warning)}
+.risk-item.warn{background:var(--color-orange-highlight);color:var(--color-orange)}
+
+/* Progress */
+.progress-bar{height:8px;border-radius:var(--radius-full);background:var(--color-surface-dynamic);overflow:hidden}
+.progress-fill{height:100%;border-radius:var(--radius-full);background:var(--color-primary);transition:width .3s ease}
+
+/* Landing */
+.landing{display:none}
+.landing.active{display:block}
+.hero{padding:clamp(var(--space-12),8vw,var(--space-24)) var(--space-6);max-width:var(--content-default);margin:0 auto;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);background:var(--color-primary-highlight);color:var(--color-primary);font-size:var(--text-xs);font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:var(--space-6)}
+.hero-title{font-family:var(--font-display);font-size:var(--text-3xl);font-style:italic;line-height:1.1;margin-bottom:var(--space-6);color:var(--color-text)}
+.hero-sub{font-size:var(--text-lg);color:var(--color-text-muted);max-width:50ch;margin:0 auto var(--space-8)}
+.hero-ctas{display:flex;gap:var(--space-3);justify-content:center;flex-wrap:wrap}
+.hero-proof{margin-top:var(--space-16);padding:var(--space-8);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg)}
+.hero-proof-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-6);margin-bottom:var(--space-8)}
+.proof-stat{text-align:center}
+.proof-stat-val{font-size:var(--text-2xl);font-weight:700;color:var(--color-text);font-variant-numeric:tabular-nums}
+.proof-stat-val.danger{color:var(--color-warning)}
+.proof-stat-val.success{color:var(--color-success)}
+.proof-stat-label{font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-1)}
+
+/* Features */
+.features{padding:var(--space-20) var(--space-6);max-width:var(--content-default);margin:0 auto}
+.features-title{font-family:var(--font-display);font-size:var(--text-2xl);font-style:italic;text-align:center;margin-bottom:var(--space-12)}
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)}
+.feature-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-6);box-shadow:var(--shadow-sm)}
+.feature-card.wide{grid-column:1/-1}
+.feature-icon{width:40px;height:40px;border-radius:var(--radius-lg);background:var(--color-primary-highlight);color:var(--color-primary);display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-4)}
+.feature-title{font-weight:600;font-size:var(--text-base);margin-bottom:var(--space-2)}
+.feature-body{font-size:var(--text-sm);color:var(--color-text-muted);line-height:1.7}
+
+/* Pricing */
+.pricing{padding:var(--space-20) var(--space-6);max-width:var(--content-default);margin:0 auto}
+.pricing-title{font-family:var(--font-display);font-size:var(--text-2xl);font-style:italic;text-align:center;margin-bottom:var(--space-12)}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+.plan-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-8);box-shadow:var(--shadow-sm)}
+.plan-card.featured{border-color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary),var(--shadow-lg)}
+.plan-name{font-size:var(--text-sm);font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:var(--space-2)}
+.plan-price{font-size:var(--text-2xl);font-weight:700;font-variant-numeric:tabular-nums;color:var(--color-text);margin-bottom:var(--space-1)}
+.plan-period{font-size:var(--text-xs);color:var(--color-text-muted)}
+.plan-features{list-style:none;margin:var(--space-6) 0;display:flex;flex-direction:column;gap:var(--space-2)}
+.plan-features li{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--color-text-muted)}
+
+/* Template grid */
+.template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:var(--space-3)}
+.template-item{padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface);cursor:pointer;text-align:center;transition:all var(--transition)}
+.template-item:hover,.template-item.selected{border-color:var(--color-primary);background:var(--color-primary-highlight)}
+.template-emoji{font-size:1.5rem;margin-bottom:var(--space-2)}
+.template-name{font-size:var(--text-xs);font-weight:500;color:var(--color-text-muted)}
+
+/* Theme toggle */
+[data-theme-toggle]{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-md);color:var(--color-text-muted);cursor:pointer;border:none;background:none}
+[data-theme-toggle]:hover{background:var(--color-surface-offset);color:var(--color-text)}
+
+/* Toast */
+.toast-container{position:fixed;bottom:var(--space-6);right:var(--space-6);z-index:300;display:flex;flex-direction:column;gap:var(--space-2)}
+.toast{padding:var(--space-3) var(--space-4);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);font-size:var(--text-sm);box-shadow:var(--shadow-lg);max-width:320px;display:flex;align-items:center;gap:var(--space-2);animation:slideIn .3s cubic-bezier(.16,1,.3,1)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.success svg{color:var(--color-success)}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.analyzing{animation:pulse 1.5s ease-in-out infinite;color:var(--color-primary)}
+
+@media(max-width:768px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .features-grid{grid-template-columns:1fr}
+  .pricing-grid{grid-template-columns:1fr}
+  .hero-proof-nums{grid-template-columns:1fr}
+  .diff-row{grid-template-columns:1fr}
+  .main-content{padding:var(--space-4)}
+}
+
+/* AI Chat */
+.chat-container{display:flex;flex-direction:column;height:calc(100vh - 160px);min-height:400px}
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-xl) var(--radius-xl) 0 0}
+.chat-msg{display:flex;gap:var(--space-3);max-width:85%}
+.chat-msg.user{align-self:flex-end;flex-direction:row-reverse}
+.chat-bubble{padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);font-size:var(--text-sm);line-height:1.6}
+.chat-msg.ai .chat-bubble{background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text)}
+.chat-msg.user .chat-bubble{background:var(--color-primary);color:#fff}
+.chat-avatar{width:32px;height:32px;border-radius:var(--radius-full);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--text-xs);font-weight:700}
+.chat-avatar.ai{background:var(--color-primary-highlight);color:var(--color-primary)}
+.chat-avatar.user{background:var(--color-primary);color:#fff}
+.chat-input-row{display:flex;gap:var(--space-2);padding:var(--space-3);background:var(--color-surface);border:1px solid var(--color-border);border-top:none;border-radius:0 0 var(--radius-xl) var(--radius-xl)}
+.chat-input{flex:1;padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);border:1px solid var(--color-border);background:var(--color-surface-2);color:var(--color-text);font-size:var(--text-sm);font-family:var(--font-body);resize:none;outline:none}
+.chat-input:focus{border-color:var(--color-primary)}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-3) var(--space-4);border-left:1px solid var(--color-border);border-right:1px solid var(--color-border);background:var(--color-surface)}
+.chat-suggestion{padding:var(--space-1) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-full);font-size:var(--text-xs);color:var(--color-text-muted);cursor:pointer;transition:all var(--transition)}
+.chat-suggestion:hover{border-color:var(--color-primary);color:var(--color-primary);background:var(--color-primary-highlight)}
+.typing-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--color-text-muted);animation:typingBounce 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* Ad Copy Analyzer */
+.copy-score-ring{width:80px;height:80px;position:relative;flex-shrink:0}
+.copy-score-ring svg{transform:rotate(-90deg)}
+.copy-score-ring .score-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.copy-criteria{display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-4)}
+.criteria-row{display:flex;align-items:center;gap:var(--space-3)}
+.criteria-bar-wrap{flex:1;height:6px;background:var(--color-surface-dynamic);border-radius:var(--radius-full);overflow:hidden}
+.criteria-bar-fill{height:100%;border-radius:var(--radius-full);transition:width .6s ease}
+.criteria-label{font-size:var(--text-xs);color:var(--color-text-muted);width:100px;flex-shrink:0}
+.criteria-val{font-size:var(--text-xs);font-weight:600;width:30px;text-align:right;font-variant-numeric:tabular-nums}
+.copy-input-area{width:100%;padding:var(--space-3) var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-2);color:var(--color-text);font-family:var(--font-body);font-size:var(--text-sm);resize:vertical;min-height:80px;outline:none}
+.copy-input-area:focus{border-color:var(--color-primary)}
+
+/* Budget Planner */
+.budget-platform-row{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-lg);margin-bottom:var(--space-3);background:var(--color-surface)}
+.budget-slider{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:var(--radius-full);background:var(--color-surface-dynamic);outline:none;cursor:pointer}
+.budget-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--color-primary);cursor:pointer;border:2px solid var(--color-surface)}
+.budget-platform-name{width:80px;font-size:var(--text-sm);font-weight:500;flex-shrink:0}
+.budget-pct{width:40px;text-align:right;font-size:var(--text-sm);font-weight:700;font-variant-numeric:tabular-nums;color:var(--color-primary)}
+.budget-amt{width:80px;text-align:right;font-size:var(--text-xs);color:var(--color-text-muted);font-variant-numeric:tabular-nums}
+.roas-chip{display:inline-flex;align-items:center;gap:var(--space-1);padding:2px var(--space-2);border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:600;background:var(--color-success-highlight);color:var(--color-success)}
+
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing" class="landing active">
+  <header style="display:flex;align-items:center;padding:0 var(--space-6);height:64px;border-bottom:1px solid var(--color-border);background:var(--color-surface);position:sticky;top:0;z-index:100;gap:var(--space-4)">
+    <a href="#" class="logo" onclick="return false">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-label="SpendProof logo">
+        <rect x="2" y="2" width="24" height="24" rx="6" fill="var(--color-primary)" opacity=".15"/>
+        <path d="M8 20 L14 8 L20 20" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10 16 L18 16" stroke="var(--color-primary)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="20" cy="9" r="3" fill="var(--color-warning)"/>
+      </svg>
+      <span class="logo-text">SpendProof</span>
+      <span class="logo-badge">Beta</span>
+    </a>
+    <div style="flex:1"></div>
+    <button class="btn btn-ghost btn-sm" onclick="showApp()">Demo Giriş</button>
+    <button class="btn btn-primary btn-sm" onclick="showApp()">Ücretsiz Başla</button>
+    <button data-theme-toggle onclick="toggleTheme()" aria-label="Tema">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      AI destekli reklam güvenliği
+    </div>
+    <h1 class="hero-title">Reklam bütçenizin<br>nereye gittiğini görün</h1>
+    <p class="hero-sub">Google ve Meta reklamlarınızdaki israfı yapay zeka bulur, güvenli düzeltme taslakları oluşturur. Hiçbir şey onayınız olmadan yayınlanmaz.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" onclick="showApp()" style="font-size:var(--text-base);padding:var(--space-3) var(--space-8)">Ücretsiz Denetim Başlat</button>
+      <button class="btn btn-ghost" onclick="showApp()" style="font-size:var(--text-base);padding:var(--space-3) var(--space-8)">Demo Görüntüle</button>
+    </div>
+    <div class="hero-proof">
+      <div class="hero-proof-nums">
+        <div class="proof-stat"><div class="proof-stat-val danger" id="proofWaste">₺0</div><div class="proof-stat-label">Tespit edilen israf</div></div>
+        <div class="proof-stat"><div class="proof-stat-val" id="proofCamps">0</div><div class="proof-stat-label">Riskli kampanya</div></div>
+        <div class="proof-stat"><div class="proof-stat-val success" id="proofSave">₺0</div><div class="proof-stat-label">Tahmini aylık tasarruf</div></div>
+      </div>
+      <img src="https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/589cc11f-ab03-47c0-8044-c9145477c9f0.png"
+        alt="SpendProof dashboard ekran görüntüsü" width="900" height="506" loading="lazy"
+        style="border-radius:var(--radius-lg);border:1px solid var(--color-border);width:100%">
+    </div>
+  </section>
+
+  <section class="features">
+    <h2 class="features-title">Adspirer'dan farkımız ne?</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <div class="feature-title">Önce taslak, sonra yayın</div>
+        <div class="feature-body">Hiçbir değişiklik canlı hesabınıza dokunmaz. Her öneri onay bekleyen bir taslak olur. MCP bilgisi gerekmez, ChatGPT aboneliği şart değil.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--color-warning-highlight);color:var(--color-warning)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div class="feature-title">Risk skoru hesaplama</div>
+        <div class="feature-body">Yayınlamadan önce: "Bu değişiklik aylık bütçenizi ₺4.200 artırabilir" uyarısını görün. Her düzeltmeye Düşük / Orta / Yüksek risk etiketi.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--color-success-highlight);color:var(--color-success)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+        <div class="feature-title">Türkçe piyasa kıyası</div>
+        <div class="feature-body">Türkiye sektör TBM ortalamaları ile karşılaştırın. "Kategorinizde ortalama TBM ₺2.8, sizinki ₺5.4" gibi somut tespitler. Hiçbir İngilizce araçta bu veri yok.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--color-orange-highlight);color:var(--color-orange)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div>
+        <div class="feature-title">ChatGPT kurulumu gerekmez</div>
+        <div class="feature-body">Adspirer MCP sunucusu kurmayı gerektirir. SpendProof'ta sadece tarayıcınızla giriş yapın, CSV yükleyin, raporunuzu alın. Hepsi bu kadar.</div>
+      </div>
+      <div class="feature-card wide">
+        <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+        <div class="feature-title">Dikey şablonlar: sektörünüze özel AI</div>
+        <div class="feature-body">Diş kliniği, avukatlık bürosu, e-ticaret, gayrimenkul, restoran — her sektörün reklam mantığını bilen AI modelleri. "ROAS iyileştir" değil, somut sektör metrikleri hedefler.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing">
+    <h2 class="pricing-title">Reklamlarınızdaki israftan ucuz</h2>
+    <div class="pricing-grid">
+      <div class="plan-card">
+        <div class="plan-name">Ücretsiz</div>
+        <div class="plan-price">₺0</div>
+        <div class="plan-period">sonsuza kadar</div>
+        <ul class="plan-features">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>1 hesap denetimi / ay</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>İsraf raporu PDF</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>5 negatif kelime önerisi</li>
+        </ul>
+        <button class="btn btn-ghost" style="width:100%" onclick="showApp()">Başla</button>
+      </div>
+      <div class="plan-card featured">
+        <div class="plan-name" style="color:var(--color-primary)">Pro</div>
+        <div class="plan-price">₺499</div>
+        <div class="plan-period">/ ay · TL fiyatlandırma · KVKK uyumlu</div>
+        <ul class="plan-features">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Sınırsız denetim</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Onaylı taslak düzeltmeler</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Risk skoru paneli</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Google + Meta entegrasyonu</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Dikey şablonlar</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Türkçe destek</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%" onclick="showApp()">14 Gün Ücretsiz Dene</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Ajans</div>
+        <div class="plan-price">₺1.499</div>
+        <div class="plan-period">/ ay</div>
+        <ul class="plan-features">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Çoklu müşteri çalışma alanı</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>White-label PDF raporlar</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Müşteri onay linkleri</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>API erişimi</li>
+        </ul>
+        <button class="btn btn-ghost" style="width:100%" onclick="showApp()">Demo İste</button>
+      </div>
+    </div>
+  </section>
+
+  <footer style="padding:var(--space-12) var(--space-6);border-top:1px solid var(--color-border);max-width:var(--content-default);margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-4)">
+    <div style="font-size:var(--text-sm);color:var(--color-text-muted)">© 2026 SpendProof · ARCA INC · Ankara</div>
+    <div style="font-size:var(--text-xs);color:var(--color-text-faint)">KVKK Uyumlu · Verileriniz TR sunucularında saklanır</div>
+  </footer>
+</div>
+
+<!-- APP -->
+<div id="app" class="app" style="display:none">
+  <header class="topbar">
+    <a href="#" class="logo" onclick="showLanding();return false">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-label="SpendProof">
+        <rect x="2" y="2" width="24" height="24" rx="6" fill="var(--color-primary)" opacity=".15"/>
+        <path d="M8 20 L14 8 L20 20" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10 16 L18 16" stroke="var(--color-primary)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="20" cy="9" r="3" fill="var(--color-warning)"/>
+      </svg>
+      <span class="logo-text">SpendProof</span>
+    </a>
+    <span style="font-size:var(--text-sm);color:var(--color-text-muted)" id="topbarTitle">Dashboard</span>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary btn-sm" onclick="showPage('upload')">+ Yeni Denetim</button>
+      <button class="icon-btn" aria-label="Bildirimler"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></button>
+      <button data-theme-toggle onclick="toggleTheme()" aria-label="Tema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <div style="width:32px;height:32px;border-radius:var(--radius-full);background:var(--color-primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:var(--text-xs);font-weight:700">T</div>
+    </div>
+  </header>
+
+  <nav class="sidebar">
+    <div style="padding:var(--space-4) var(--space-4) var(--space-2)">
+      <div style="font-size:var(--text-xs);color:var(--color-text-faint)">Tolga · Pro Plan</div>
+    </div>
+    <button class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Dashboard
+    </button>
+    <button class="nav-item" id="nav-upload" onclick="showPage('upload')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg> Yeni Denetim
+    </button>
+    <button class="nav-item" id="nav-audits" onclick="showPage('audits')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Denetimler
+      <span class="badge badge-danger" style="margin-left:auto;padding:1px 6px">3</span>
+    </button>
+    <button class="nav-item" id="nav-drafts" onclick="showPage('drafts')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg> Onay Bekleyenler
+      <span class="badge badge-warning" style="margin-left:auto;padding:1px 6px">7</span>
+    </button>
+    <button class="nav-item" id="nav-adcopy" onclick="showPage('adcopy')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Metin Analizi
+    </button>
+    <button class="nav-item" id="nav-budget" onclick="showPage('budget')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg> Bütçe Planı
+    </button>
+    <button class="nav-item" id="nav-chat" onclick="showPage('chat')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> AI Asistan
+      <span class="badge badge-info" style="margin-left:auto;padding:1px 6px">Yeni</span>
+    </button>
+    <button class="nav-item" id="nav-reports" onclick="showPage('reports')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Raporlar
+    </button>
+    <div class="nav-spacer"></div>
+    <div class="nav-section">Ajans</div>
+    <button class="nav-item" id="nav-clients" onclick="showPage('clients')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> Müşteriler
+    </button>
+    <button class="nav-item" onclick="showLanding()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Çıkış
+    </button>
+  </nav>
+
+  <main class="main-content">
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div><h1 class="page-title">Genel Bakış</h1><p class="page-sub">Son 30 gün · 3 aktif reklam hesabı</p></div>
+        <button class="btn btn-primary" onclick="showPage('upload')">+ Denetim Başlat</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Tespit Edilen İsraf</div><div class="kpi-value danger" id="kpiWaste">₺0</div><div class="kpi-delta down">▲ Geçen aya göre +12%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Onay Bekleyen Fix</div><div class="kpi-value primary" id="kpiFixes">0</div><div class="kpi-delta">7 taslak hazır</div></div>
+        <div class="kpi-card"><div class="kpi-label">Tahmini Tasarruf</div><div class="kpi-value success" id="kpiSave">₺0</div><div class="kpi-delta up">▲ %62 olası iyileşme</div></div>
+        <div class="kpi-card"><div class="kpi-label">Risk Skoru</div><div class="kpi-value gold">6.2 / 10</div><div class="kpi-delta">Orta düzey risk</div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><span class="section-card-title">Acil Tespitler</span><button class="btn btn-ghost btn-sm" onclick="showPage('audits')">Tümünü Gör →</button></div>
+        <div class="section-card-body" style="padding:var(--space-4)">
+          <div class="finding-card">
+            <div class="finding-header">
+              <div class="finding-icon danger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></div>
+              <div style="flex:1"><div class="finding-title">Alakasız Arama Terimlerinde ₺1.840 İsraf</div><div class="finding-meta">Google Arama · Diş Kliniği Ankara · Son 30 gün</div></div>
+              <span class="badge badge-danger">Yüksek</span>
+            </div>
+            <div class="finding-body">42 alakasız terimde dönüşümsüz harcama. 14 negatif kelime ile israfın %78'i durdurulabilir.</div>
+            <div class="finding-actions">
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-negatives')">Taslağı İncele</button>
+              <button class="btn btn-ghost btn-sm">Atla</button>
+            </div>
+          </div>
+          <div class="finding-card">
+            <div class="finding-header">
+              <div class="finding-icon warning"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+              <div style="flex:1"><div class="finding-title">Yanlış Konum Hedefi: İstanbul Trafiği Ankara Bütçesinden</div><div class="finding-meta">Meta · Yaz Kampanyası · Son 14 gün</div></div>
+              <span class="badge badge-warning">Orta</span>
+            </div>
+            <div class="finding-body">İstanbul + İzmir tıklamaları bütçenin %34'ü. Hizmet bölgesi sadece Ankara. Tahmini tasarruf: ₺620/ay.</div>
+            <div class="finding-actions">
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-geo')">Taslağı İncele</button>
+              <button class="btn btn-ghost btn-sm">Atla</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div id="page-upload" class="page">
+      <div class="page-header"><div><h1 class="page-title">Yeni Denetim</h1><p class="page-sub">CSV yükleyin veya OAuth ile bağlanın</p></div></div>
+      <div style="max-width:640px">
+        <div class="section-card" style="margin-bottom:var(--space-6)">
+          <div class="section-card-header"><span class="section-card-title">1. Sektörünüzü Seçin</span><span class="badge badge-info">Sektöre özel AI</span></div>
+          <div class="section-card-body">
+            <div class="template-grid" id="templateGrid">
+              <div class="template-item selected" onclick="selectTemplate(this)"><div class="template-emoji">🦷</div><div class="template-name">Klinik/Sağlık</div></div>
+              <div class="template-item" onclick="selectTemplate(this)"><div class="template-emoji">⚖️</div><div class="template-name">Avukatlık</div></div>
+              <div class="template-item" onclick="selectTemplate(this)"><div class="template-emoji">🛍️</div><div class="template-name">E-Ticaret</div></div>
+              <div class="template-item" onclick="selectTemplate(this)"><div class="template-emoji">🏠</div><div class="template-name">Gayrimenkul</div></div>
+              <div class="template-item" onclick="selectTemplate(this)"><div class="template-emoji">🍽️</div><div class="template-name">Restoran</div></div>
+              <div class="template-item" onclick="selectTemplate(this)"><div class="template-emoji">📚</div><div class="template-name">Kurslar</div></div>
+              <div class="template-item" onclick="selectTemplate(this)"><div class="template-emoji">🔧</div><div class="template-name">Servis</div></div>
+              <div class="template-item" onclick="selectTemplate(this)"><div class="template-emoji">💻</div><div class="template-name">SaaS/Tech</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="section-card-header"><span class="section-card-title">2. Veriyi Yükleyin</span></div>
+          <div class="section-card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-bottom:var(--space-6)">
+              <div class="upload-zone" id="googleZone" onclick="simulateUpload('google')">
+                <div class="upload-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+                <div style="font-size:var(--text-base);font-weight:600;margin-bottom:var(--space-1)">Google Ads</div>
+                <div style="font-size:var(--text-xs);color:var(--color-text-muted)">Arama terimleri CSV</div>
+              </div>
+              <div class="upload-zone" id="metaZone" onclick="simulateUpload('meta')">
+                <div class="upload-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+                <div style="font-size:var(--text-base);font-weight:600;margin-bottom:var(--space-1)">Meta Reklamlar</div>
+                <div style="font-size:var(--text-xs);color:var(--color-text-muted)">Kampanya raporu CSV</div>
+              </div>
+            </div>
+            <div id="uploadProgress" style="display:none;margin-top:var(--space-4)">
+              <div style="font-size:var(--text-sm);margin-bottom:var(--space-2)" class="analyzing">AI analiz yapıyor...</div>
+              <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+              <div style="font-size:var(--text-xs);color:var(--color-text-faint);margin-top:var(--space-2)" id="progressLabel">Veri işleniyor...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDITS -->
+    <div id="page-audits" class="page">
+      <div class="page-header"><div><h1 class="page-title">Denetim Bulguları</h1><p class="page-sub">14 bulgu · 3 yüksek öncelikli</p></div><div style="display:flex;gap:var(--space-2)"><button class="btn btn-ghost btn-sm">PDF İndir</button><button class="btn btn-primary btn-sm">Tümünü Onayla</button></div></div>
+      <div class="section-card">
+        <div class="section-card-header"><span class="section-card-title">Kampanya Bazlı İsraf Analizi</span></div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Kampanya</th><th>Platform</th><th>İsraf (₺)</th><th>Risk</th><th>Bulgu</th><th>İşlem</th></tr></thead>
+            <tbody>
+              <tr><td><div class="campaign-name">Diş Kliniği Ankara Arama</div></td><td><span class="badge badge-info">Google</span></td><td><span class="waste-amount">₺1.840</span></td><td><div class="risk-bar"><div class="risk-fill high"></div></div></td><td>42 alakasız terim</td><td><button class="btn btn-primary btn-sm" onclick="openModal('modal-negatives')">İncele</button></td></tr>
+              <tr><td><div class="campaign-name">Yaz Kampanyası - Genel</div></td><td><span class="badge badge-warning">Meta</span></td><td><span class="waste-amount">₺620</span></td><td><div class="risk-bar"><div class="risk-fill medium"></div></div></td><td>Yanlış konum</td><td><button class="btn btn-primary btn-sm" onclick="openModal('modal-geo')">İncele</button></td></tr>
+              <tr><td><div class="campaign-name">Implant Kampanyası</div></td><td><span class="badge badge-info">Google</span></td><td><span class="waste-amount">₺440</span></td><td><div class="risk-bar"><div class="risk-fill medium"></div></div></td><td>TBM 2.1x piyasa üstü</td><td><button class="btn btn-primary btn-sm" onclick="openModal('modal-bid')">İncele</button></td></tr>
+              <tr><td><div class="campaign-name">Retargeting - Site Ziyaretçi</div></td><td><span class="badge badge-warning">Meta</span></td><td><span class="waste-amount">₺280</span></td><td><div class="risk-bar"><div class="risk-fill low"></div></div></td><td>Reklam yorgunluğu -38%</td><td><button class="btn btn-primary btn-sm">İncele</button></td></tr>
+              <tr><td><div class="campaign-name">Marka Arama</div></td><td><span class="badge badge-info">Google</span></td><td><span class="waste-amount">₺312</span></td><td><div class="risk-bar"><div class="risk-fill low"></div></div></td><td>Rakip adı, 0 dönüşüm</td><td><button class="btn btn-primary btn-sm">İncele</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAFTS -->
+    <div id="page-drafts" class="page">
+      <div class="page-header"><div><h1 class="page-title">Onay Bekleyenler</h1><p class="page-sub">7 taslak · Onayınız olmadan hiçbir şey değişmez</p></div></div>
+      <div class="finding-card">
+        <div class="finding-header">
+          <div class="finding-icon danger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
+          <div style="flex:1"><div class="finding-title">14 Negatif Anahtar Kelime Ekle</div><div class="finding-meta">Google Ads · Diş Kliniği · Tasarruf: ₺120–₺250/ay</div></div>
+          <span class="badge badge-danger">Yüksek Öncelik</span>
+        </div>
+        <div style="font-family:monospace;font-size:var(--text-xs);background:var(--color-surface-offset);padding:var(--space-3);border-radius:var(--radius-md);line-height:1.8;margin-bottom:var(--space-3)">
+          diş ağrısı ilaç · evde diş çekimi · diş macunu fiyat<br>kanal tedavisi acı · ortodonti nedir · diş gıcırdatma · +7 daha
+        </div>
+        <div class="finding-actions">
+          <button class="btn btn-primary btn-sm" onclick="approveAction(this,'Negatif kelimeler Google Ads\'e eklendi ✓')">Onayla & Uygula</button>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('modal-negatives')">Önizle</button>
+          <button class="btn btn-ghost btn-sm">Reddet</button>
+        </div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-header">
+          <div class="finding-icon warning"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div style="flex:1"><div class="finding-title">Konum → Ankara + 30km</div><div class="finding-meta">Meta · Yaz Kampanyası · Tasarruf: ₺620/ay</div></div>
+          <span class="badge badge-warning">Orta</span>
+        </div>
+        <div class="finding-body">Türkiye geneli yerine Ankara ili + 30km çevresi olarak daraltılacak.</div>
+        <div class="finding-actions">
+          <button class="btn btn-primary btn-sm" onclick="approveAction(this,'Konum hedeflemesi Meta\'ya uygulandı ✓')">Onayla & Uygula</button>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('modal-geo')">Önizle</button>
+          <button class="btn btn-ghost btn-sm">Reddet</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="page-reports" class="page">
+      <div class="page-header"><div><h1 class="page-title">Raporlar</h1></div><button class="btn btn-primary btn-sm">PDF İndir</button></div>
+      <div class="section-card">
+        <div class="section-card-header"><span class="section-card-title">Aylık Özet</span></div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Dönem</th><th>Kampanya</th><th>İsraf</th><th>Uygulanan</th><th>Tasarruf</th><th>PDF</th></tr></thead>
+            <tbody>
+              <tr><td>Haziran 2026</td><td>12</td><td class="waste-amount">₺4.280</td><td><span class="badge badge-success">5/7</span></td><td style="color:var(--color-success);font-weight:600">₺2.100</td><td><button class="btn btn-ghost btn-sm">İndir</button></td></tr>
+              <tr><td>Mayıs 2026</td><td>9</td><td class="waste-amount">₺3.640</td><td><span class="badge badge-success">6/8</span></td><td style="color:var(--color-success);font-weight:600">₺1.890</td><td><button class="btn btn-ghost btn-sm">İndir</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div id="page-clients" class="page">
+      <div class="page-header"><div><h1 class="page-title">Müşteriler</h1><p class="page-sub">Ajans modu · 3 aktif müşteri</p></div><button class="btn btn-primary btn-sm">+ Müşteri Ekle</button></div>
+      <div class="section-card">
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Müşteri</th><th>Sektör</th><th>İsraf</th><th>Bekleyen</th><th>Durum</th><th></th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:500">Dr. Ayşe Klinik</td><td><span class="badge badge-neutral">Sağlık</span></td><td class="waste-amount">₺1.840</td><td><span class="badge badge-danger">3</span></td><td><span class="badge badge-warning">İnceleme Bekliyor</span></td><td><button class="btn btn-ghost btn-sm">Aç</button></td></tr>
+              <tr><td style="font-weight:500">Özdemir Hukuk</td><td><span class="badge badge-neutral">Hukuk</span></td><td class="waste-amount">₺920</td><td><span class="badge badge-warning">2</span></td><td><span class="badge badge-info">Onay Bekleniyor</span></td><td><button class="btn btn-ghost btn-sm">Aç</button></td></tr>
+              <tr><td style="font-weight:500">Ankara Mobilya</td><td><span class="badge badge-neutral">E-ticaret</span></td><td class="waste-amount">₺440</td><td><span class="badge badge-success">0</span></td><td><span class="badge badge-success">Güncel</span></td><td><button class="btn btn-ghost btn-sm">Aç</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AD COPY ANALYZER -->
+    <div id="page-adcopy" class="page">
+      <div class="page-header">
+        <div><h1 class="page-title">Reklam Metni Analizi</h1><p class="page-sub">AI ile CTR ve kalite skoru tahmini</p></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)">
+        <div>
+          <div class="section-card">
+            <div class="section-card-header"><span class="section-card-title">Metninizi Girin</span></div>
+            <div class="section-card-body">
+              <div style="margin-bottom:var(--space-4)">
+                <div style="font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted);margin-bottom:var(--space-2);text-transform:uppercase;letter-spacing:.05em">Başlık (Headline)</div>
+                <textarea class="copy-input-area" id="copyHeadline" placeholder="Ankara'nın En İyi Diş Kliniği | Ücretsiz Muayene" rows="2"></textarea>
+                <div style="font-size:var(--text-xs);color:var(--color-text-faint);margin-top:var(--space-1)" id="headlineCount">0 / 30 karakter</div>
+              </div>
+              <div style="margin-bottom:var(--space-4)">
+                <div style="font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted);margin-bottom:var(--space-2);text-transform:uppercase;letter-spacing:.05em">Açıklama (Description)</div>
+                <textarea class="copy-input-area" id="copyDesc" placeholder="Uzman kadromuzla ağız sağlığınıza kavuşun. Hemen randevu alın." rows="3"></textarea>
+                <div style="font-size:var(--text-xs);color:var(--color-text-faint);margin-top:var(--space-1)" id="descCount">0 / 90 karakter</div>
+              </div>
+              <div style="margin-bottom:var(--space-4)">
+                <div style="font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted);margin-bottom:var(--space-2);text-transform:uppercase;letter-spacing:.05em">Platform</div>
+                <div style="display:flex;gap:var(--space-2)">
+                  <button class="btn btn-ghost btn-sm platform-btn active-platform" data-p="google" onclick="selectPlatformBtn(this)">Google Arama</button>
+                  <button class="btn btn-ghost btn-sm platform-btn" data-p="meta" onclick="selectPlatformBtn(this)">Meta</button>
+                </div>
+              </div>
+              <button class="btn btn-primary" style="width:100%" onclick="analyzeCopy()">AI ile Analiz Et</button>
+            </div>
+          </div>
+        </div>
+        <div id="copyResults" style="display:none">
+          <div class="section-card">
+            <div class="section-card-header"><span class="section-card-title">Skor Raporu</span><span class="roas-chip" id="copyOverallBadge">Analiz bekleniyor</span></div>
+            <div class="section-card-body">
+              <div style="display:flex;align-items:center;gap:var(--space-6);margin-bottom:var(--space-6)">
+                <div class="copy-score-ring">
+                  <svg width="80" height="80" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="34" fill="none" stroke="var(--color-border)" stroke-width="8"/>
+                    <circle cx="40" cy="40" r="34" fill="none" stroke="var(--color-primary)" stroke-width="8"
+                      stroke-dasharray="213.6" id="scoreCircle" stroke-dashoffset="213.6" stroke-linecap="round"/>
+                  </svg>
+                  <div class="score-num" id="scoreNum">0</div>
+                </div>
+                <div style="flex:1">
+                  <div style="font-size:var(--text-lg);font-weight:700;color:var(--color-text)" id="scoreLabel">—</div>
+                  <div style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-1)" id="scoreSub">—</div>
+                </div>
+              </div>
+              <div class="copy-criteria" id="copyCriteria"></div>
+            </div>
+          </div>
+          <div class="section-card" id="copySuggestCard">
+            <div class="section-card-header"><span class="section-card-title">AI Önerileri</span></div>
+            <div class="section-card-body" id="copySuggestions"></div>
+          </div>
+        </div>
+        <div id="copyPlaceholder" style="display:flex;align-items:center;justify-content:center;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);min-height:200px;">
+          <div style="text-align:center;color:var(--color-text-faint)">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto var(--space-3)"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <div style="font-size:var(--text-sm)">Metninizi yazın ve<br>analiz edin</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUDGET PLANNER -->
+    <div id="page-budget" class="page">
+      <div class="page-header">
+        <div><h1 class="page-title">Bütçe Dağılım Planı</h1><p class="page-sub">Platform bazlı optimum bütçe önerisi</p></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)">
+        <div>
+          <div class="section-card" style="margin-bottom:var(--space-4)">
+            <div class="section-card-header"><span class="section-card-title">Toplam Aylık Bütçe</span></div>
+            <div class="section-card-body">
+              <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)">
+                <span style="font-size:var(--text-xl);font-weight:700;color:var(--color-text-faint)">₺</span>
+                <input type="number" id="totalBudget" value="15000" min="1000" max="500000" step="500"
+                  style="flex:1;padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface-2);color:var(--color-text);font-size:var(--text-xl);font-weight:700;font-variant-numeric:tabular-nums;outline:none;font-family:var(--font-body)"
+                  oninput="updateBudgetAmounts()">
+              </div>
+              <div style="font-size:var(--text-xs);color:var(--color-text-muted)">Sektör: Diş Kliniği · Hedef: Randevu dönüşümü</div>
+            </div>
+          </div>
+          <div class="section-card">
+            <div class="section-card-header"><span class="section-card-title">Platform Dağılımı</span><button class="btn btn-ghost btn-sm" onclick="autoAllocate()">AI Öner</button></div>
+            <div class="section-card-body" style="padding:var(--space-4)">
+              <div class="budget-platform-row">
+                <div class="budget-platform-name"><span class="badge badge-info">Google</span></div>
+                <input type="range" class="budget-slider" id="slider-google" min="0" max="100" value="55" oninput="syncSliders('google',this.value)">
+                <div class="budget-pct" id="pct-google">55%</div>
+                <div class="budget-amt" id="amt-google">₺8.250</div>
+              </div>
+              <div class="budget-platform-row">
+                <div class="budget-platform-name"><span class="badge badge-warning">Meta</span></div>
+                <input type="range" class="budget-slider" id="slider-meta" min="0" max="100" value="35" oninput="syncSliders('meta',this.value)">
+                <div class="budget-pct" id="pct-meta">35%</div>
+                <div class="budget-amt" id="amt-meta">₺5.250</div>
+              </div>
+              <div class="budget-platform-row" style="opacity:.5">
+                <div class="budget-platform-name" style="font-size:var(--text-xs);color:var(--color-text-faint)">TikTok <span class="badge badge-neutral" style="font-size:9px">v2</span></div>
+                <input type="range" class="budget-slider" id="slider-tiktok" min="0" max="100" value="10" oninput="syncSliders('tiktok',this.value)">
+                <div class="budget-pct" id="pct-tiktok">10%</div>
+                <div class="budget-amt" id="amt-tiktok">₺1.500</div>
+              </div>
+              <div style="border-top:1px solid var(--color-divider);padding-top:var(--space-3);margin-top:var(--space-2);display:flex;justify-content:space-between;font-size:var(--text-xs);color:var(--color-text-muted)">
+                <span>Toplam dağıtılan</span>
+                <span id="totalAllocated" style="font-weight:600;color:var(--color-text)">₺15.000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-card">
+            <div class="section-card-header"><span class="section-card-title">Tahmin & Karşılaştırma</span></div>
+            <div class="section-card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-bottom:var(--space-6)">
+                <div style="text-align:center;padding:var(--space-4);background:var(--color-surface-offset);border-radius:var(--radius-lg)">
+                  <div style="font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-1)">Tahmini Randevu</div>
+                  <div style="font-size:var(--text-xl);font-weight:700;color:var(--color-primary)" id="estConversions">47</div>
+                  <div style="font-size:var(--text-xs);color:var(--color-text-faint)">/ ay</div>
+                </div>
+                <div style="text-align:center;padding:var(--space-4);background:var(--color-surface-offset);border-radius:var(--radius-lg)">
+                  <div style="font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-1)">Tahmini CPA</div>
+                  <div style="font-size:var(--text-xl);font-weight:700;color:var(--color-gold)" id="estCPA">₺319</div>
+                  <div style="font-size:var(--text-xs);color:var(--color-text-faint)">/ randevu</div>
+                </div>
+              </div>
+              <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-3)">Sektör Kıyaslaması</div>
+              <div style="display:flex;flex-direction:column;gap:var(--space-3)">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);margin-bottom:var(--space-1)"><span style="color:var(--color-text-muted)">Google TBM (diş kliniği TR)</span><span style="color:var(--color-text);font-weight:600">₺4.2 ort.</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:42%;background:var(--color-success)"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);margin-bottom:var(--space-1)"><span style="color:var(--color-text-muted)">Meta CPM (sağlık TR)</span><span style="color:var(--color-text);font-weight:600">₺28 ort.</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:58%;background:var(--color-gold)"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);margin-bottom:var(--space-1)"><span style="color:var(--color-text-muted)">Dönüşüm oranı (landing)</span><span style="color:var(--color-text);font-weight:600">%3.8 ort.</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:38%"></div></div>
+                </div>
+              </div>
+              <div style="margin-top:var(--space-6);padding:var(--space-4);background:var(--color-primary-highlight);border-radius:var(--radius-lg);border:1px solid oklch(from var(--color-primary) l c h/0.2)">
+                <div style="font-size:var(--text-xs);font-weight:600;color:var(--color-primary);margin-bottom:var(--space-2)">AI ÖNERİSİ</div>
+                <div style="font-size:var(--text-sm);color:var(--color-text)" id="budgetAiTip">Google'a %55 verin: diş kliniği aramaları yüksek niyetli. Meta'yı %35 ile retargeting için kullanın. Mevcut dağılımınız sektör optimumuna yakın.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI CHAT -->
+    <div id="page-chat" class="page">
+      <div class="page-header">
+        <div><h1 class="page-title">AI Asistan</h1><p class="page-sub">Kampanyalarınız hakkında doğal dilde soru sorun</p></div>
+      </div>
+      <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-msg ai">
+            <div class="chat-avatar ai">AI</div>
+            <div class="chat-bubble">Merhaba Tolga! Ben SpendProof AI asistanınım. Reklam hesabınızı analiz ettim — 3 aktif hesapta ₺4.280 israf tespit ettim.<br><br>Ne öğrenmek istersiniz? Kampanya performansı, bütçe optimizasyonu veya rakip analizi konularında yardımcı olabilirim.</div>
+          </div>
+        </div>
+        <div class="chat-suggestions" id="chatSuggestions">
+          <button class="chat-suggestion" onclick="sendSuggestion(this)">Bu kampanya neden para kaybediyor?</button>
+          <button class="chat-suggestion" onclick="sendSuggestion(this)">Bütçemi nasıl bölüştürmeliyim?</button>
+          <button class="chat-suggestion" onclick="sendSuggestion(this)">En kötü performanslı reklam hangisi?</button>
+          <button class="chat-suggestion" onclick="sendSuggestion(this)">TBM'mi nasıl düşürebilirim?</button>
+          <button class="chat-suggestion" onclick="sendSuggestion(this)">Rakiplerim ne kadar harcıyor?</button>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chatInput" placeholder="Kampanyanız hakkında bir soru sorun..." rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+          <button class="btn btn-primary" onclick="sendChat()" style="align-self:flex-end">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL: Negative Keywords -->
+<div class="modal-overlay" id="modal-negatives" onclick="if(event.target===this)closeModal('modal-negatives')">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title">Negatif Anahtar Kelime Taslağı</h2><button class="icon-btn" onclick="closeModal('modal-negatives')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div style="margin-bottom:var(--space-5)"><div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-3)">Risk Değerlendirmesi</div>
+        <ul class="risk-list">
+          <li class="risk-item pass"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Öğrenme aşamasında değil (42 günlük kampanya)</li>
+          <li class="risk-item pass"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Mevcut hedef kelimelerle çakışma yok</li>
+          <li class="risk-item warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>"implant" terimi mevcut kelimeyle örtüşüyor — kontrol önerilir</li>
+        </ul>
+      </div>
+      <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-3)">Değişiklik</div>
+      <div class="diff-row">
+        <div><div class="diff-label">ÖNCE</div><div class="diff-before">Negatif kelime: 0<br>İsraf: ₺1.840</div></div>
+        <div><div class="diff-label">SONRA</div><div class="diff-after">+14 negatif kelime<br>Tasarruf: ₺120–₺250/ay</div></div>
+      </div>
+      <div style="font-family:monospace;font-size:var(--text-xs);background:var(--color-surface-offset);padding:var(--space-3);border-radius:var(--radius-md);line-height:1.8">
+        [Geniş] diş ağrısı ilaç<br>[Geniş] evde diş çekimi<br>[Tam] diş macunu fiyat<br>[Geniş] kanal tedavisi acı<br>[Tam] ortodonti nedir<br>[Geniş] diş gıcırdatma sebep<br>[Geniş] ağız kokusu neden<br>+7 daha...
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-negatives')">İptal</button><button class="btn btn-primary" onclick="approveModal('modal-negatives')">Onayla & Google Ads'e Uygula</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Geo -->
+<div class="modal-overlay" id="modal-geo" onclick="if(event.target===this)closeModal('modal-geo')">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title">Konum Hedefleme Taslağı</h2><button class="icon-btn" onclick="closeModal('modal-geo')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <ul class="risk-list" style="margin-bottom:var(--space-5)">
+        <li class="risk-item pass"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Konum değişikliği öğrenme aşamasını sıfırlamaz</li>
+        <li class="risk-item warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>Erişim %67 azalacak — dönüşüm başı maliyet iyileşir</li>
+        <li class="risk-item pass"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Hizmet bölgesi Ankara ile uyumlu</li>
+      </ul>
+      <div class="diff-row">
+        <div><div class="diff-label">ÖNCE</div><div class="diff-before">Hedef: Türkiye geneli<br>%34 kapsam dışı trafik</div></div>
+        <div><div class="diff-label">SONRA</div><div class="diff-after">Hedef: Ankara + 30km<br>Tasarruf: ₺620/ay</div></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-geo')">İptal</button><button class="btn btn-primary" onclick="approveModal('modal-geo')">Onayla & Meta'ya Uygula</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Bid -->
+<div class="modal-overlay" id="modal-bid" onclick="if(event.target===this)closeModal('modal-bid')">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title">Teklif Ayarı Taslağı</h2><button class="icon-btn" onclick="closeModal('modal-bid')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <ul class="risk-list" style="margin-bottom:var(--space-5)">
+        <li class="risk-item warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Kampanya öğrenme aşamasında — 14 gün beklemek önerilir</li>
+        <li class="risk-item pass"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>TR diş klinikleri TBM ort: ₺4.2 (sizin: ₺8.9)</li>
+        <li class="risk-item fail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Dönüşüm takibi eksik — önce kurun</li>
+      </ul>
+      <div style="background:var(--color-warning-highlight);border-radius:var(--radius-md);padding:var(--space-3);font-size:var(--text-sm);color:var(--color-warning)">Dönüşüm takibi olmadan teklif optimizasyonu önerilmez. Bu taslak bekletildi.</div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-bid')">Kapat</button></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+function toggleTheme(){var h=document.documentElement,c=h.getAttribute('data-theme');h.setAttribute('data-theme',c==='dark'?'light':'dark')}
+function showLanding(){document.getElementById('landing').classList.add('active');document.getElementById('app').style.display='none'}
+function showApp(){document.getElementById('landing').classList.remove('active');document.getElementById('app').style.display='grid';showPage('dashboard');animateKPIs()}
+
+function selectPlatformBtn(el){document.querySelectorAll('.platform-btn').forEach(b=>b.classList.remove('active-platform'));el.classList.add('active-platform')}
+
+function analyzeCopy(){
+  var h=document.getElementById('copyHeadline').value.trim();
+  var d=document.getElementById('copyDesc').value.trim();
+  if(!h&&!d){showToast('Lütfen başlık veya açıklama girin','info');return}
+  document.getElementById('copyPlaceholder').style.display='none';
+  document.getElementById('copyResults').style.display='none';
+  showToast('Analiz yapılıyor...','info');
+  setTimeout(function(){
+    var score=Math.floor(62+Math.random()*28);
+    var label=score>=85?'Mükemmel':score>=70?'İyi':'Geliştirilmeli';
+    var sub=score>=85?'CTR tahmini: %4.2–5.8':'CTR tahmini: %2.1–3.4';
+    document.getElementById('scoreNum').textContent=score;
+    document.getElementById('scoreLabel').textContent=label;
+    document.getElementById('scoreSub').textContent=sub;
+    document.getElementById('copyOverallBadge').textContent=label+' · '+score+'/100';
+    var offset=213.6*(1-score/100);
+    document.getElementById('scoreCircle').style.strokeDashoffset=offset;
+    document.getElementById('scoreCircle').style.stroke=score>=85?'var(--color-success)':score>=70?'var(--color-gold)':'var(--color-warning)';
+    document.getElementById('scoreNum').style.color=score>=85?'var(--color-success)':score>=70?'var(--color-gold)':'var(--color-warning)';
+    var criteria=[
+      {label:'Duygusal çekicilik',v:Math.floor(60+Math.random()*35),color:'var(--color-primary)'},
+      {label:'Anahtar kelime',v:Math.floor(50+Math.random()*45),color:'var(--color-success)'},
+      {label:'CTA gücü',v:Math.floor(55+Math.random()*40),color:'var(--color-gold)'},
+      {label:'Özgünlük',v:Math.floor(40+Math.random()*55),color:'var(--color-orange)'},
+      {label:'Uzunluk',v:h.length>5&&h.length<31?90:45,color:'var(--color-primary)'}
+    ];
+    document.getElementById('copyCriteria').innerHTML=criteria.map(c=>'<div class="criteria-row"><span class="criteria-label">'+c.label+'</span><div class="criteria-bar-wrap"><div class="criteria-bar-fill" style="width:'+c.v+'%;background:'+c.color+'"></div></div><span class="criteria-val">'+c.v+'</span></div>').join('');
+    var tips=['<div class="finding-card" style="margin-bottom:var(--space-2)"><div style="font-size:var(--text-xs);font-weight:600;color:var(--color-primary);margin-bottom:var(--space-1)">BAŞLIK ÖNERİSİ</div><div style="font-size:var(--text-sm)">Sayı ekleyin: "Ücretsiz" yerine "İlk Muayene Ücretsiz" daha 2.3x yüksek CTR sağlar.</div></div>','<div class="finding-card" style="margin-bottom:var(--space-2)"><div style="font-size:var(--text-xs);font-weight:600;color:var(--color-gold);margin-bottom:var(--space-1)">CTA ÖNERİSİ</div><div style="font-size:var(--text-sm)">"Hemen Ara" yerine "Bugün Randevu Al" daha güçlü aciliyet yaratır.</div></div>','<div class="finding-card"><div style="font-size:var(--text-xs);font-weight:600;color:var(--color-success);margin-bottom:var(--space-1)">SOSYAL KANIT</div><div style="font-size:var(--text-sm)">Açıklamaya "1.200+ mutlu hasta" gibi sosyal kanıt eklemek dönüşümü %18 artırır.</div></div>'];
+    document.getElementById('copySuggestions').innerHTML=tips.join('');
+    document.getElementById('copyResults').style.display='block';
+    showToast('Metin analizi tamamlandı','success');
+  },1200);
+}
+document.addEventListener('input',function(e){
+  if(e.target.id==='copyHeadline'){document.getElementById('headlineCount').textContent=e.target.value.length+' / 30 karakter';document.getElementById('headlineCount').style.color=e.target.value.length>30?'var(--color-warning)':'var(--color-text-faint)'}
+  if(e.target.id==='copyDesc'){document.getElementById('descCount').textContent=e.target.value.length+' / 90 karakter';document.getElementById('descCount').style.color=e.target.value.length>90?'var(--color-warning)':'var(--color-text-faint)'}
+});
+
+var budgetPcts={google:55,meta:35,tiktok:10};
+function syncSliders(changed,val){
+  val=parseInt(val);budgetPcts[changed]=val;
+  var others=Object.keys(budgetPcts).filter(k=>k!==changed);
+  var sum=Object.values(budgetPcts).reduce((a,b)=>a+b,0);
+  if(sum>100){var diff=sum-100;others.forEach(k=>{budgetPcts[k]=Math.max(0,budgetPcts[k]-Math.ceil(diff/others.length))})}
+  if(sum<100){var diff=100-sum;budgetPcts[others[0]]=Math.min(100,budgetPcts[others[0]]+diff)}
+  updateBudgetUI();
+}
+function updateBudgetUI(){
+  var total=parseInt(document.getElementById('totalBudget').value)||15000;
+  ['google','meta','tiktok'].forEach(function(p){
+    document.getElementById('pct-'+p).textContent=budgetPcts[p]+'%';
+    document.getElementById('amt-'+p).textContent='₺'+Math.round(total*budgetPcts[p]/100).toLocaleString('tr-TR');
+    document.getElementById('slider-'+p).value=budgetPcts[p];
+  });
+  var est=Math.round(total/319);
+  document.getElementById('estConversions').textContent=est;
+  document.getElementById('estCPA').textContent='₺'+Math.round(total/est).toLocaleString('tr-TR');
+  document.getElementById('totalAllocated').textContent='₺'+total.toLocaleString('tr-TR');
+}
+function updateBudgetAmounts(){updateBudgetUI()}
+function autoAllocate(){budgetPcts={google:55,meta:35,tiktok:10};['google','meta','tiktok'].forEach(k=>{document.getElementById('slider-'+k).value=budgetPcts[k]});updateBudgetUI();showToast('AI optimum dağılım uygulandı ✓','success')}
+
+var aiReplies={
+  'para kaybediyor':'Diş Kliniği Ankara Arama kampanyanız toplam bütçenin %43'ünü harcıyor ama dönüşümlerin sadece %22'sini üretiyor. Temel neden: 42 alakasız arama terimi. Negatif kelimeler eklediğinizde israfın %78'i durur, CPA ₺280'den ₺155'e düşer.',
+  'bütçe':'Sektörünüz için önerim: Google %55 (yüksek niyet aramaları), Meta %35 (retargeting + awareness), TikTok v2'de. Şu anki dağılımınız ₺15.000 bütçeyle yaklaşık 47 randevu getirir. Bütçe Planı sayfasından kaydırarak simüle edebilirsiniz.',
+  'kötü performans':'En düşük ROAS'lı kampanyanız "Yaz Kampanyası - Genel" (Meta). 0.8x ROAS ile her ₺1 için ₺0.8 geri dönüyor. Neden: Türkiye geneli hedefleme, hizmet bölgesi Ankara. Konum daraltma taslağı onay bekliyor.',
+  'tbm':'Diş kliniği TBM ortalamanız ₺8.9 — sektör ortalaması ₺4.2. Fark %112. En büyük sebep: geniş eşleme anahtar kelimeler. "Diş" yerine "Ankara diş kliniği randevu" gibi uzun kuyruklu kelimeler kullanın. TBM %40-60 düşer.',
+  'rakip':'Ankara'da diş kliniği kategorisinde tahmini 12-18 aktif reklamveren var. Pazar payı açısından üst %35'te görünüyorsunuz. Rakipler genellikle "ücretsiz muayene" ve "taksit imkanı" mesajlarını kullanıyor.'
+};
+function getAiReply(msg){var m=msg.toLowerCase();for(var k in aiReplies){if(m.includes(k))return aiReplies[k]}return 'Kampanya verilerinize göre analiz yapıyorum... Haziran 2026'da ₺4.280 israf tespit edildi. En acil aksiyon: Negatif kelime listesi (Onay Bekleyenler'de hazır). Daha spesifik bir soru sorabilirsiniz.'}
+function sendChat(){
+  var inp=document.getElementById('chatInput'),msg=inp.value.trim();
+  if(!msg)return;
+  appendChat(msg,'user');inp.value='';
+  var typing=appendTyping();
+  setTimeout(function(){typing.remove();appendChat(getAiReply(msg),'ai')},900+Math.random()*600);
+}
+function sendSuggestion(el){document.getElementById('chatInput').value=el.textContent;sendChat()}
+function appendChat(msg,who){
+  var div=document.createElement('div');div.className='chat-msg '+who;
+  div.innerHTML='<div class="chat-avatar '+who+'">'+(who==='ai'?'AI':'T')+'</div><div class="chat-bubble">'+msg.replace(/
+/g,'<br>')+'</div>';
+  var msgs=document.getElementById('chatMessages');msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return div;
+}
+function appendTyping(){
+  var div=document.createElement('div');div.className='chat-msg ai';
+  div.innerHTML='<div class="chat-avatar ai">AI</div><div class="chat-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';
+  var msgs=document.getElementById('chatMessages');msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return div;
+}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));var p=document.getElementById('page-'+id);if(p)p.classList.add('active');var n=document.getElementById('nav-'+id);if(n)n.classList.add('active');var t={dashboard:'Dashboard',upload:'Yeni Denetim',audits:'Denetim Bulguları',drafts:'Onay Bekleyenler',reports:'Raporlar',clients:'Müşteriler',adcopy:'Reklam Metni Analizi',budget:'Bütçe Planı',chat:'AI Asistan'};document.getElementById('topbarTitle').textContent=t[id]||''}
+function selectTemplate(el){document.querySelectorAll('.template-item').forEach(t=>t.classList.remove('selected'));el.classList.add('selected')}
+function simulateUpload(type){var zone=document.getElementById(type==='google'?'googleZone':'metaZone');zone.style.borderColor='var(--color-success)';zone.style.background='var(--color-success-highlight)';zone.innerHTML='<div style="font-size:1.5rem;margin-bottom:8px">✓</div><div style="font-weight:600;color:var(--color-success)">Yüklendi</div><div style="font-size:var(--text-xs);color:var(--color-text-muted)">312 satır işlendi</div>';var prog=document.getElementById('uploadProgress');prog.style.display='block';var w=0,labels=['Veri işleniyor...','Anahtar kelimeler analiz...','İsraf tespiti...','AI önerileri...','Tamamlandı!'],li=0,fill=document.getElementById('progressFill'),label=document.getElementById('progressLabel');var iv=setInterval(function(){w=Math.min(w+Math.random()*18,100);fill.style.width=w+'%';if(w>li*25&&li<labels.length){label.textContent=labels[li++]}if(w>=100){clearInterval(iv);setTimeout(function(){showPage('audits');showToast('Denetim tamamlandı — 14 bulgu tespit edildi','success')},600)}},200)}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function approveModal(id){closeModal(id);showToast('Değişiklik uygulandı ✓','success')}
+function approveAction(btn,msg){var c=btn.closest('.finding-card');c.style.opacity='.4';c.style.pointerEvents='none';showToast(msg,'success')}
+function showToast(msg,type){var tc=document.getElementById('toastContainer'),t=document.createElement('div');t.className='toast '+(type||'info');t.innerHTML=(type==='success'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>')+msg;tc.appendChild(t);setTimeout(function(){t.remove()},4000)}
+function animateKPIs(){var targets=[{id:'kpiWaste',end:4280,p:'₺'},{id:'kpiFixes',end:7,p:''},{id:'kpiSave',end:2100,p:'₺'},{id:'proofWaste',end:4280,p:'₺'},{id:'proofSave',end:2100,p:'₺'},{id:'proofCamps',end:3,p:''}];targets.forEach(function(t){var el=document.getElementById(t.id);if(!el)return;var cur=0,step=t.end/40;var iv=setInterval(function(){cur=Math.min(cur+step,t.end);el.textContent=t.p+Math.round(cur).toLocaleString('tr-TR');if(cur>=t.end)clearInterval(iv)},40)})}
+document.addEventListener('DOMContentLoaded',function(){animateKPIs()});
+</script>
+</body>
+</html>
